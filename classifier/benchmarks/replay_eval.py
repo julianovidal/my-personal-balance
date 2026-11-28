@@ -10,7 +10,7 @@ Only aggregate numbers are printed. Per-row outputs (ids, tags, scores, no
 descriptions) are cached to --cache so thresholds can be swept without
 retraining.
 
-    DATABASE_URL=postgresql+psycopg2://balance:balance@localhost:5432/balance \\
+    DATABASE_URL=postgresql+psycopg://balance:balance@localhost:5432/balance \\
       uv run python benchmarks/replay_eval.py --user 1 --account 10 --months 12 --cache /tmp/a10-baseline.json
 """
 
