@@ -23,7 +23,7 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg2://balance:balance@db:5432/balance
+      DATABASE_URL: postgresql+psycopg://balance:balance@db:5432/balance
     ports:
       - "8000:8000"
     depends_on:
@@ -39,7 +39,7 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg2://balance:balance@db:5432/balance
+      DATABASE_URL: postgresql+psycopg://balance:balance@db:5432/balance
       CORS_ORIGINS: '["http://localhost:5173"]'
       MODEL_DATA_DIR: /app/data
     ports:

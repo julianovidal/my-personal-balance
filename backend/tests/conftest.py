@@ -13,7 +13,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql+psycopg2://balance:balance@localhost:5432/balance_test"
+    "TEST_DATABASE_URL", "postgresql+psycopg://balance:balance@localhost:5432/balance_test"
 )
 
 
