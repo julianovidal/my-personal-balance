@@ -55,6 +55,7 @@ tests/            Vitest tests, render helper, axios stub adapter
 - Do not edit files in `src/components/ui/` or `src/hooks/use-mobile.ts`. They are excluded from lint for that reason. Change behavior in a wrapper instead.
 - For a link that looks like a button, use `<Link className={buttonVariants(...)}>`. `Button render={<Link />}` gives the link `role="button"`.
 - Use `SimpleSelect` (`src/components/simple-select.tsx`) for single-value selects. It passes `items` to Base UI so the trigger shows labels, not raw ids.
+- Use `DatePicker` (`src/components/date-picker.tsx`) for dates, not `<input type="date">`. It reads and writes `YYYY-MM-DD` strings and takes `min`/`max`. In tests, click the labelled trigger, then the day button by name (`/March 10th, 2026/`).
 - Layout follows the shadcn `dashboard-01` block. `pnpm dlx shadcn@4.23.0 view dashboard-01` prints its source for reference. Do not install the whole block.
 - The sidebar collapses to an icon strip (`collapsible="icon"`), unlike the block's `offcanvas`. `app-shell.tsx` reads the `sidebar_state` cookie back into `defaultOpen`.
 - The preset's five chart colors are all gray. `src/index.css` adds `--chart-in` (money in, green) and `--chart-out` (money out, red) for light and dark. Use those for income/expense and above/below-usual signals; keep the grays for neutral series.
