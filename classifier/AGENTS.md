@@ -7,8 +7,7 @@ FastAPI and scikit-learn service that trains and serves per-account tag predicti
 Use uv. `pyproject.toml` and `uv.lock` are committed together.
 
 ```bash
-uv sync                                          # install (without the Blob SDK)
-uv sync --extra vercel                           # install with the Blob SDK, as Vercel does
+uv sync                                          # install
 uv add <package>==<version>                      # add a dependency (updates both files)
 uv run uvicorn app.main:app --reload --port 8001 # run locally
 uv run pytest -W error::FutureWarning -W error::DeprecationWarning   # tests
@@ -21,7 +20,7 @@ Python 3.14 (`.python-version`).
 `tests/` needs no database. `fixtures.py` holds synthetic rows only, never real transactions.
 
 - `test_training.py` fits each candidate in `_candidate_models()` directly and checks its macro-F1 against recorded baselines, on equal-sized and uneven tag fixtures. `train_model` skips a candidate that raises, so a broken candidate would otherwise only show up as a different winner.
-- `test_model_store.py` covers saving, loading, and unloadable models for both storage backends. Blob tests use a fake SDK; the real one is not installed by default.
+- `test_model_store.py` covers saving, loading, and unloadable models for both storage backends. Blob tests use a fake SDK and never reach the service.
 - `test_untagged_transactions.py` runs the untagged-rows query on in-memory SQLite.
 - `test_retrieval.py` covers normalization, the second-occurrence case, abstaining, newest-wins ties, and old bundles without an index.
 - `benchmarks/replay_eval.py` replays an account month by month against the real database and prints only aggregates. Use it before changing thresholds or candidates; shuffled macro-F1 does not measure the next month's suggestions.
@@ -40,7 +39,6 @@ app/
     ├── untagged_transactions.py  rows to list and predict: untagged, not transfers, not split parents
     └── model_store.py  joblib save and load per user and account, in local files or Vercel Blob
 data/             model files for MODEL_STORAGE=LOCAL (gitignored, never commit .joblib)
-vercel.json       Vercel install command: uv sync --frozen --no-dev --extra vercel
 ```
 
 ## Rules
@@ -49,7 +47,8 @@ vercel.json       Vercel install command: uv sync --frozen --no-dev --extra verc
 - `core/security.py` decodes the backend's JWT with the shared `SECRET_KEY` from `backend/.env`. Every route except `/health` needs it. Check account ownership before reading rows or a model.
 - Keep training and prediction in `services/training.py` as functions over plain rows, so they can be tested without a database.
 - `MODEL_STORAGE` picks where models live (`specs/classifier-model-storage-blob.md`). `LOCAL`, the default, keeps joblib files in `MODEL_DATA_DIR`; compose and local runs use it. `BLOB` keeps compressed bundles in a **private** Vercel Blob store, using `BLOB_READ_WRITE_TOKEN`; Vercel needs it because functions cannot write to their deployment directory. Never use a public store: bundles hold normalized transaction descriptions.
-- The Blob SDK (`vercel-blob`) is the optional `vercel` extra, imported only when `MODEL_STORAGE=BLOB`. With `BLOB` set and the SDK missing, startup fails with a message naming the extra.
+- The Blob SDK (`vercel-blob`) is a regular dependency, imported only when `MODEL_STORAGE=BLOB`. The Dockerfile skips it with `--no-install-package`; with `BLOB` set and the SDK missing, startup fails with a message naming the package.
+- Keep Vercel's default install command. A custom `installCommand` turns off Vercel's Python bundle optimization, and the classifier (scikit-learn, scipy) then exceeds the 225 MB function limit.
 - A model that fails to load counts as no model: predict answers "retrain first" and the service logs a warning. A Blob service or credentials error is raised instead, since retraining would not fix it. scikit-learn does not promise pickles load across versions, so after a scikit-learn upgrade, check that saved models still load and predict. Models from 1.7.1 did on 1.9.1.
 
 ## Known issues
