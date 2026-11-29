@@ -7,6 +7,7 @@ import { ClassifierPage } from "@/pages/ClassifierPage"
 import { DashboardPage } from "@/pages/DashboardPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { ProfilePage } from "@/pages/ProfilePage"
+import { TagsPage } from "@/pages/TagsPage"
 import { TransactionsPage } from "@/pages/TransactionsPage"
 
 export function AppRoutes() {
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route index element={<DashboardPage />} />
         <Route path="accounts" element={<AccountsPage />} />
         <Route path="transactions" element={<TransactionsPage />} />
+        <Route path="tags" element={<TagsPage />} />
         <Route path="classifier" element={<ClassifierPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
