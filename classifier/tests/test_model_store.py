@@ -81,9 +81,8 @@ def test_retraining_replaces_an_unloadable_model(model_dir):
 
 
 # --- MODEL_STORAGE=BLOB -----------------------------------------------------
-# The Blob SDK is an optional extra, so these tests swap in a fake with the
-# same call shapes as vercel.blob.sync (put_blob, get_blob) and its
-# not-found error.
+# These tests never reach the Blob service: they swap in a fake with the same
+# call shapes as vercel.blob.sync (put_blob, get_blob) and its not-found error.
 
 
 class FakeBlobNotFound(Exception):
@@ -186,15 +185,16 @@ def test_blob_service_errors_are_not_hidden_as_missing_models(blob, monkeypatch)
         model_store.load_model_bundle(user_id=1, account_id=7)
 
 
-def test_blob_without_the_sdk_fails_at_startup_naming_the_extra(monkeypatch):
+def test_blob_without_the_sdk_fails_at_startup_naming_the_package(monkeypatch):
     monkeypatch.setattr(settings, "model_storage", "BLOB")
     monkeypatch.setitem(sys.modules, "vercel.blob", None)  # makes the import fail
 
-    with pytest.raises(RuntimeError, match="--extra vercel"):
+    with pytest.raises(RuntimeError, match="vercel-blob"):
         model_store.check_storage()
 
 
 def test_local_storage_needs_no_sdk(monkeypatch):
+    """The Docker image skips the SDK and runs with LOCAL."""
     monkeypatch.setitem(sys.modules, "vercel.blob", None)
 
     model_store.check_storage()  # does not raise

@@ -107,10 +107,6 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "sqlalchemy" },
     { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.optional-dependencies]
-vercel = [
     { name = "vercel-blob" },
 ]
 
@@ -131,9 +127,8 @@ requires-dist = [
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "sqlalchemy", specifier = "==2.1.9" },
     { name = "uvicorn", extras = ["standard"], specifier = "==0.54.0" },
-    { name = "vercel-blob", marker = "extra == 'vercel'", specifier = "==0.6.2" },
+    { name = "vercel-blob", specifier = "==0.6.2" },
 ]
-provides-extras = ["vercel"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = "==9.2.0" }]

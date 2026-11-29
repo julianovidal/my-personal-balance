@@ -3,8 +3,8 @@
 `settings.model_storage` picks the backend (specs/classifier-model-storage-blob.md):
 
 - LOCAL: joblib files in `settings.model_data_dir`.
-- BLOB: compressed joblib bytes in a private Vercel Blob store. The SDK is the
-  optional `vercel` extra and is imported only in this mode.
+- BLOB: compressed joblib bytes in a private Vercel Blob store. The SDK is
+  imported only in this mode; the Docker image does not install it.
 """
 
 import io
@@ -47,8 +47,9 @@ def _blob_api() -> tuple[ModuleType, type[Exception]]:
         from vercel.blob.errors import BlobNotFoundError
     except ImportError as exc:
         raise RuntimeError(
-            "MODEL_STORAGE=BLOB needs the Vercel Blob SDK. Install the classifier's "
-            "`vercel` extra: uv sync --extra vercel"
+            "MODEL_STORAGE=BLOB needs the Vercel Blob SDK (vercel-blob), which the "
+            "Docker image skips. Run `uv sync` without --no-install-package vercel-blob, "
+            "or use MODEL_STORAGE=LOCAL."
         ) from exc
     return sync, BlobNotFoundError
 

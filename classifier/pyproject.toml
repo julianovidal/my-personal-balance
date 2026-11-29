@@ -13,10 +13,6 @@ dependencies = [
     "joblib==1.6.0",
     "numpy==2.5.5",
     "psycopg[binary]==3.3.9",
-]
-
-[project.optional-dependencies]
-vercel = [
     "vercel-blob==0.6.2",
 ]
 
