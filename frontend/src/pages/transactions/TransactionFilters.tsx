@@ -1,8 +1,8 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
+import { DatePicker } from "@/components/date-picker"
 import { SimpleSelect } from "@/components/simple-select"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { Account, Tag } from "@/types"
 
@@ -55,22 +55,20 @@ export function TransactionFilters({ filters, onChange, accounts, tags }: Props)
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="filter-from">From</Label>
-        <Input
+        <DatePicker
           id="filter-from"
-          type="date"
           value={filters.from}
           max={filters.to}
-          onChange={(e) => e.target.value && onChange({ ...filters, preset: "custom", from: e.target.value })}
+          onChange={(from) => onChange({ ...filters, preset: "custom", from })}
         />
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="filter-to">To</Label>
-        <Input
+        <DatePicker
           id="filter-to"
-          type="date"
           value={filters.to}
           min={filters.from}
-          onChange={(e) => e.target.value && onChange({ ...filters, preset: "custom", to: e.target.value })}
+          onChange={(to) => onChange({ ...filters, preset: "custom", to })}
         />
       </div>
       <div className="grid gap-1.5">
