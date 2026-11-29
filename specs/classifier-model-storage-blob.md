@@ -31,16 +31,28 @@ Loading follows the same rules in both modes. A missing model returns no bundle,
 
 ## Dependency
 
-The Blob SDK `vercel-blob` (MIT) is an optional extra, `vercel`, so compose images and local `uv sync` do not install it:
+The Blob SDK `vercel-blob==0.6.2` (MIT) is a regular dependency, so Vercel's default install from `uv.lock` includes it. The classifier Docker image skips it, along with the Vercel-only packages it pulls in:
 
-```toml
-[project.optional-dependencies]
-vercel = ["vercel-blob==0.6.2"]
+```dockerfile
+RUN uv sync --frozen --no-cache \
+    --no-install-package vercel-blob \
+    --no-install-package vercel-headers \
+    --no-install-package vercel-internal-core \
+    --no-install-package vercel-oidc
 ```
 
-`classifier/vercel.json` sets the Vercel install command to `uv sync --frozen --extra vercel`. The SDK is imported only when `MODEL_STORAGE=BLOB`. With `BLOB` set and the SDK missing, the service fails at startup with a message naming the extra, not on the first train.
+A plain `uv sync` on a developer machine still installs it. The SDK is imported only when `MODEL_STORAGE=BLOB`. With `BLOB` set and the SDK missing, as in the Docker image, the service fails at startup with a message naming the package, not on the first train.
 
-Vercel's Python docs only describe installing `[project].dependencies`, so whether the override is honored is checked on a preview deploy before merging. If it is not, `vercel-blob` becomes a regular dependency and the Dockerfile skips it with `--no-install-package vercel-blob`.
+### Rejected: an optional extra installed by `vercel.json`
+
+The first version made the SDK an optional `vercel` extra and set `installCommand` to `uv sync --frozen --no-dev --extra vercel`. Vercel honored the command, but a custom install command turns off Vercel's Python bundle optimization, and the build failed:
+
+```
+Error: [LAMBDA_SIZE_EXCEEDED] Total bundle size (273.51 MB) exceeds the maximum function size (225 MB).
+A custom install command prevents Vercel from optimizing your function bundle size automatically.
+```
+
+With the default install, Vercel reports "Bundle size (266.60 MB) exceeds the standard size; optimizing dependencies" and the deploy succeeds. scikit-learn and scipy need that optimization, so the classifier must keep Vercel's default install command.
 
 ## Caveats
 
