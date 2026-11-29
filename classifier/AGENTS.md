@@ -38,7 +38,7 @@ app/
     ├── retrieval.py    description normalization and the nearest-neighbour index
     ├── untagged_transactions.py  rows to list and predict: untagged, not transfers, not split parents
     └── model_store.py  joblib save and load per user and account, in local files or Vercel Blob
-data/             model files for MODEL_STORAGE=LOCAL (gitignored, never commit .joblib)
+data/             model files for local runs without compose (gitignored, never commit .joblib)
 ```
 
 ## Rules
@@ -46,7 +46,7 @@ data/             model files for MODEL_STORAGE=LOCAL (gitignored, never commit 
 - This service reads the backend's database and never writes tags. Predictions go back to the frontend, which applies them through the backend.
 - `core/security.py` decodes the backend's JWT with the shared `SECRET_KEY` from `backend/.env`. Every route except `/health` needs it. Check account ownership before reading rows or a model.
 - Keep training and prediction in `services/training.py` as functions over plain rows, so they can be tested without a database.
-- `MODEL_STORAGE` picks where models live (`specs/classifier-model-storage-blob.md`). `LOCAL`, the default, keeps joblib files in `MODEL_DATA_DIR`; compose and local runs use it. `BLOB` keeps compressed bundles in a **private** Vercel Blob store, using `BLOB_READ_WRITE_TOKEN`; Vercel needs it because functions cannot write to their deployment directory. Never use a public store: bundles hold normalized transaction descriptions.
+- `MODEL_STORAGE` picks where models live (`specs/classifier-model-storage-blob.md`). `LOCAL`, the default, keeps joblib files in `MODEL_DATA_DIR`. Compose uses it with the `classifier_models` volume at `/models`; local runs without compose use `data/`. `BLOB` keeps compressed bundles in a **private** Vercel Blob store, using `BLOB_READ_WRITE_TOKEN`; Vercel needs it because functions cannot write to their deployment directory. Never use a public store: bundles hold normalized transaction descriptions.
 - The Blob SDK (`vercel-blob`) is a regular dependency, imported only when `MODEL_STORAGE=BLOB`. The Dockerfile skips it with `--no-install-package`; with `BLOB` set and the SDK missing, startup fails with a message naming the package.
 - Keep Vercel's default install command. A custom `installCommand` turns off Vercel's Python bundle optimization, and the classifier (scikit-learn, scipy) then exceeds the 225 MB function limit.
 - A model that fails to load counts as no model: predict answers "retrain first" and the service logs a warning. A Blob service or credentials error is raised instead, since retraining would not fix it. scikit-learn does not promise pickles load across versions, so after a scikit-learn upgrade, check that saved models still load and predict. Models from 1.7.1 did on 1.9.1.
