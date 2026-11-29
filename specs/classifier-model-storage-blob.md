@@ -54,6 +54,18 @@ A custom install command prevents Vercel from optimizing your function bundle si
 
 With the default install, Vercel reports "Bundle size (266.60 MB) exceeds the standard size; optimizing dependencies" and the deploy succeeds. scikit-learn and scipy need that optimization, so the classifier must keep Vercel's default install command.
 
+## Compose
+
+Compose runs the classifier with `MODEL_STORAGE=LOCAL` and `MODEL_DATA_DIR=/models`, a named volume `classifier_models`. Models survive container rebuilds and `down`/`up`, and no longer land in the bind-mounted `classifier/data`. `kiri compose down -v` deletes them.
+
+The Dockerfile no longer copies `data/` into the image, so local `.joblib` files are never baked into it. Local runs without compose still default to `MODEL_DATA_DIR=data`.
+
+Existing models in `classifier/data` are not moved automatically. Copy them into the volume once, or retrain:
+
+```bash
+kiri cp classifier/data/. balance-classifier:/models/
+```
+
 ## Caveats
 
 - Blobs are written with `cache_control_max_age=60` instead of the one-month default. Vercel documents that an overwritten blob can be served stale for up to 60 seconds, so for about a minute after a retrain, predict may still use the previous model.
