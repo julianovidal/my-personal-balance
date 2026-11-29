@@ -15,6 +15,11 @@ dependencies = [
     "psycopg[binary]==3.3.9",
 ]
 
+[project.optional-dependencies]
+vercel = [
+    "vercel-blob==0.6.2",
+]
+
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
