@@ -2,6 +2,7 @@ import {
   ArrowLeftRightIcon,
   LayoutDashboardIcon,
   SparklesIcon,
+  TagsIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -16,6 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Dashboard", url: "/", icon: LayoutDashboardIcon },
   { title: "Accounts", url: "/accounts", icon: WalletIcon },
   { title: "Transactions", url: "/transactions", icon: ArrowLeftRightIcon },
+  { title: "Tags", url: "/tags", icon: TagsIcon },
   { title: "Classifier", url: "/classifier", icon: SparklesIcon },
 ]
 

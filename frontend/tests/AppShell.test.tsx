@@ -28,7 +28,7 @@ describe("App shell", () => {
     document.cookie = "sidebar_state=; max-age=0; path=/"
   })
 
-  it("shows the Dashboard title and the four navigation links", () => {
+  it("shows the Dashboard title and the five navigation links", () => {
     renderWithProviders(<AppRoutes />)
     expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument()
     const nav = screen.getByRole("navigation", { name: "Main" })
@@ -37,8 +37,17 @@ describe("App shell", () => {
       "Dashboard",
       "Accounts",
       "Transactions",
+      "Tags",
       "Classifier",
     ])
+  })
+
+  it("leads to the Tags page from the sidebar", async () => {
+    renderWithProviders(<AppRoutes />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    await userEvent.click(within(nav).getByRole("link", { name: "Tags" }))
+    expect(screen.getByRole("heading", { level: 1, name: "Tags" })).toBeInTheDocument()
+    expect(screen.getByLabelText("New tag label")).toBeInTheDocument()
   })
 
   it("changes the header title when a sidebar link is clicked", async () => {
