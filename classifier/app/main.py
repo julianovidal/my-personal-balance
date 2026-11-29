@@ -17,9 +17,11 @@ from app.schemas.classifier import (
     TrainResponse,
     UntaggedTransaction,
 )
-from app.services.model_store import load_model_bundle, save_model_bundle
+from app.services.model_store import check_storage, load_model_bundle, save_model_bundle
 from app.services.training import suggest_tags, train_model
 from app.services.untagged_transactions import untagged_transactions
+
+check_storage()
 
 app = FastAPI(title=settings.app_name)
 
