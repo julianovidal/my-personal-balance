@@ -194,6 +194,20 @@ describe("TransactionsPage", () => {
       // One request for the final text, not one per keystroke.
       expect(listCalls().length - before).toBe(1)
     })
+
+    it("clears the search with the clear button", async () => {
+      renderPage()
+      await screen.findByText("Coffee")
+      expect(screen.queryByRole("button", { name: "Clear search" })).not.toBeInTheDocument()
+      const input = screen.getByLabelText("Search descriptions")
+      await userEvent.type(input, "cof")
+      await waitFor(() => expect(lastListParams().get("search_text")).toBe("cof"))
+      await userEvent.click(screen.getByRole("button", { name: "Clear search" }))
+      expect(input).toHaveValue("")
+      expect(input).toHaveFocus()
+      expect(screen.queryByRole("button", { name: "Clear search" })).not.toBeInTheDocument()
+      await waitFor(() => expect(lastListParams().has("search_text")).toBe(false))
+    })
   })
 
   describe("add and edit", () => {
