@@ -41,7 +41,8 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://balance:balance@db:5432/balance
       CORS_ORIGINS: '["http://localhost:5173"]'
-      MODEL_DATA_DIR: /app/data
+      MODEL_STORAGE: LOCAL
+      MODEL_DATA_DIR: /models
     ports:
       - "8001:8001"
     depends_on:
@@ -49,6 +50,7 @@ services:
         condition: service_healthy
     volumes:
       - ./classifier:/app
+      - classifier_models:/models
 
   frontend:
     build:
@@ -68,4 +70,5 @@ services:
 
 volumes:
   balance_pg_data:
+  classifier_models:
   frontend_node_modules:
