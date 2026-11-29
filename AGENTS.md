@@ -80,7 +80,7 @@ The backend has a pytest suite in `backend/tests/` (`cd backend && uv run pytest
 
 Training uses tagged, non-transfer transactions for one account. It needs at least 20 descriptions and 2 distinct tags. It fits TF-IDF character n-grams with logistic regression, complement naive Bayes, and a calibrated linear SVM, then keeps the best macro-F1 model as a fallback. Predict first suggests the tag of the closest tagged rows (normalized descriptions, cosine similarity at least 0.6, newest rows win ties), and otherwise the model's tag, flagged `low_confidence` when its probability is below 0.6 (`specs/classifier-nearest-neighbour-suggestions.md`). The frontend calls are in [`docs/api-map.md`](docs/api-map.md#classifier--classifierpage-via-classifierapi).
 
-Models are joblib files at `{MODEL_DATA_DIR}/model_user_{user_id}_account_{account_id}.joblib` when `MODEL_STORAGE=LOCAL` (the default). That directory is gitignored. On Vercel, `MODEL_STORAGE=BLOB` stores them in a private Vercel Blob store instead (`specs/classifier-model-storage-blob.md`).
+Models are joblib files at `{MODEL_DATA_DIR}/model_user_{user_id}_account_{account_id}.joblib` when `MODEL_STORAGE=LOCAL` (the default). Compose sets `MODEL_DATA_DIR=/models` on the `classifier_models` volume; `classifier/data` is used only by local runs and is gitignored. On Vercel, `MODEL_STORAGE=BLOB` stores them in a private Vercel Blob store instead (`specs/classifier-model-storage-blob.md`).
 
 ## API map
 
