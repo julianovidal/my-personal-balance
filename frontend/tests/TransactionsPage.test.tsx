@@ -185,6 +185,20 @@ describe("TransactionsPage", () => {
       await waitFor(() => expect(lastListParams().get("date_from")).toBe(from))
     })
 
+    it("picks a From date from the calendar and switches to a custom period", async () => {
+      renderPage("/transactions?from=2026-03-01&to=2026-03-31")
+      await screen.findByText("Coffee")
+      expect(screen.getByLabelText("From")).toHaveTextContent("Mar 1, 2026")
+
+      await userEvent.click(screen.getByLabelText("From"))
+      await userEvent.click(await screen.findByRole("button", { name: /March 10th, 2026/ }))
+
+      await waitFor(() => expect(lastListParams().get("date_from")).toBe("2026-03-10"))
+      expect(lastListParams().get("date_to")).toBe("2026-03-31")
+      expect(screen.getByLabelText("From")).toHaveTextContent("Mar 10, 2026")
+      expect(screen.getByLabelText("Period")).toHaveTextContent("Custom")
+    })
+
     it("debounces the search before querying", async () => {
       renderPage()
       await screen.findByText("Coffee")

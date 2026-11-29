@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { api } from "@/api/client"
 import { invalidateTransactionQueries } from "@/api/queries"
+import { DatePicker } from "@/components/date-picker"
 import { SimpleSelect } from "@/components/simple-select"
 import { Button } from "@/components/ui/button"
 import {
@@ -278,11 +279,11 @@ function TransactionForm({
           </Field>
           <Field data-invalid={!!show("date") || undefined}>
             <FieldLabel htmlFor="tx-date">Date</FieldLabel>
-            <Input
+            <DatePicker
               id="tx-date"
-              type="date"
               value={form.date}
-              onChange={(e) => set({ date: e.target.value })}
+              onChange={(date) => set({ date })}
+              aria-invalid={!!show("date")}
             />
             {show("date") && <FieldError>{show("date")}</FieldError>}
           </Field>
