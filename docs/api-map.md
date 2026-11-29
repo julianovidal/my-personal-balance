@@ -28,11 +28,11 @@ Paths the UI never calls: `GET /health`, `GET /health` on the classifier, `GET /
 
 Account create, update, and delete invalidate `["accounts"]` and `["accounts-balances"]`. Saving a mapping invalidates that account's mapping key only.
 
-## Tags — `ProfilePage`, also read by Transactions and Classifier
+## Tags — `TagsPage`, also read by Transactions and Classifier
 
 | Method | Path | Query key or mutation | Notes |
 | --- | --- | --- | --- |
-| `GET` | `/tags` | `["tags"]` | Profile, Transactions, Classifier |
+| `GET` | `/tags` | `["tags"]` | Tags, Transactions, Classifier |
 | `POST` | `/tags` | `create` | Body `{ label }` |
 | `PUT` | `/tags/:id` | `update` | Same body when editing |
 | `DELETE` | `/tags/:id` | `remove` | |

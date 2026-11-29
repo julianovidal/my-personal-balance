@@ -40,7 +40,7 @@ Both Python services run on Python 3.14 (`requires-python = ">=3.14"`, a `.pytho
 
 ## Frontend
 
-Routes in `frontend/src/App.tsx`: `/login`, `/` (dashboard), `/accounts`, `/transactions`, `/classifier`, `/profile`. Everything except login sits behind `ProtectedRoute`.
+Routes in `frontend/src/App.tsx`: `/login`, `/` (dashboard), `/accounts`, `/transactions`, `/tags`, `/classifier`, `/profile`. Everything except login sits behind `ProtectedRoute`.
 
 - `src/api/client.ts` talks to `VITE_BALANCE_API_URL` (`http://localhost:8000/api`). The JWT is stored in `localStorage` under `token`.
 - `src/api/classifierClient.ts` talks to `VITE_BALANCE_CLASSIFIER_URL` (`http://localhost:8001`) and attaches the same token.
