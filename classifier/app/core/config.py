@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://balance:balance@localhost:5432/balance"
     cors_origins: list[str] = ["http://localhost:5173"]
     # LOCAL keeps joblib files in model_data_dir. BLOB keeps them in a private
-    # Vercel Blob store and needs the `vercel` extra (specs/classifier-model-storage-blob.md).
+    # Vercel Blob store (specs/classifier-model-storage-blob.md).
     model_storage: Literal["LOCAL", "BLOB"] = "LOCAL"
     model_data_dir: str = "data"
 
