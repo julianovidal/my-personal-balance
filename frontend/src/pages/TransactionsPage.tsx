@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PlusIcon, SearchIcon, UploadIcon } from "lucide-react"
+import { PlusIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react"
 import { useSearchParams } from "react-router-dom"
 
 import { api } from "@/api/client"
@@ -44,6 +44,7 @@ export function TransactionsPage() {
 
   const [filters, setFilters] = useState<Filters>(() => filtersFromSearch(searchParams))
   const [search, setSearch] = useState("")
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const debouncedSearch = useDebouncedValue(search.trim())
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
@@ -160,13 +161,36 @@ export function TransactionsPage() {
               <Input
                 aria-label="Search descriptions"
                 placeholder="Search descriptions"
-                className="pl-7"
+                ref={searchInputRef}
+                className="pr-7 pl-7"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
                   setPage(1)
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && search) {
+                    setSearch("")
+                    setPage(1)
+                  }
+                }}
               />
+              {search && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
+                  onClick={() => {
+                    setSearch("")
+                    setPage(1)
+                    searchInputRef.current?.focus()
+                  }}
+                >
+                  <XIcon />
+                </Button>
+              )}
             </div>
           </CardAction>
         </CardHeader>
