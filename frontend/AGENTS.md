@@ -82,4 +82,4 @@ tests/            Vitest tests, render helper, axios stub adapter
 
 ## Status
 
-- Done: login and register, app shell, Dashboard (insights for the latest month with data), Profile (tags, theme), Accounts (balances, import settings), Transactions (filters, charts, list, add/edit, transfers, splits, import, URL filters), Classifier.
+- Done: login and register, app shell, Dashboard (insights for the latest month with data), Profile (account, theme), Tags, Accounts (balances, import settings), Transactions (filters, charts, list, add/edit, transfers, splits, import, URL filters), Classifier.
