@@ -2,19 +2,21 @@
 
 from app.models.user import User
 
+from tests.auth_helpers import activate, login, register
 from tests.test_security import STORED_HASH, STORED_PASSWORD
 
 
-def register(client, password: str, email: str = "ana@example.com"):
-    return client.post("/api/auth/register", json={"name": "Ana", "email": email, "password": password})
-
-
-def login(client, password: str, email: str = "ana@example.com"):
-    return client.post("/api/auth/login", json={"email": email, "password": password})
-
-
-def test_register_then_login(client):
-    assert register(client, "s3cret-pass").status_code == 200
+def test_register_then_login(client, db):
+    registered = register(client, "s3cret-pass")
+    assert registered.status_code == 201
+    assert registered.json() == {
+        "id": 1,
+        "name": "Ana",
+        "email": "ana@example.com",
+        "status": "PENDING",
+        "email_sent": True,
+    }
+    activate(db)
 
     response = login(client, "s3cret-pass")
 
@@ -29,8 +31,9 @@ def test_login_with_wrong_password_is_401(client):
     assert login(client, "wrong").status_code == 401
 
 
-def test_register_with_a_72_byte_password_is_accepted(client):
-    assert register(client, "a" * 72).status_code == 200
+def test_register_with_a_72_byte_password_is_accepted(client, db):
+    assert register(client, "a" * 72).status_code == 201
+    activate(db)
     assert login(client, "a" * 72).status_code == 200
 
 
