@@ -51,7 +51,7 @@ def db(engine):
     yield session
     session.close()
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE transactions, account_import_mappings, tags, accounts, users RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE user_tokens, transactions, account_import_mappings, tags, accounts, users RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture
