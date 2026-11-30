@@ -17,8 +17,8 @@ services:
       retries: 20
 
   backend:
-    build:
-      context: ./backend
+    image: balance-backend:local
+    pull_policy: never
     container_name: balance-api
     env_file:
       - ./backend/.env
@@ -33,8 +33,8 @@ services:
       - ./backend:/app
 
   classifier:
-    build:
-      context: ./classifier
+    image: balance-classifier:local
+    pull_policy: never
     container_name: balance-classifier
     env_file:
       - ./backend/.env
@@ -53,8 +53,8 @@ services:
       - classifier_models:/models
 
   frontend:
-    build:
-      context: ./frontend
+    image: balance-frontend:local
+    pull_policy: never
     container_name: balance-web
     environment:
       VITE_BALANCE_API_URL: http://localhost:8000/api
