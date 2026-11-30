@@ -2,7 +2,7 @@
 
 Which page calls which route, with its TanStack Query key and what each write invalidates. Read this when a change touches frontend data flow or crosses services. Project rules are in the root [`AGENTS.md`](../AGENTS.md).
 
-`api` (`frontend/src/api/client.ts`) already includes the `/api` prefix. `classifierApi` does not, so classifier paths below include `/api`. Every route except `POST /auth/register`, `POST /auth/login`, and the two `/health` checks requires the bearer token.
+`api` (`frontend/src/api/client.ts`) already includes the `/api` prefix. `classifierApi` does not, so classifier paths below include `/api`. Every route except `POST /auth/register`, `POST /auth/login`, `POST /auth/resend-confirmation`, `POST /auth/confirm-email`, and the two `/health` checks requires the bearer token.
 
 Paths the UI never calls: `GET /health`, `GET /health` on the classifier, `GET /dashboard/summary`, `GET /dashboard/charts`, and the optional `month`, `year`, `sort_by`, and `sort_order` query params on transaction list, summary, and analytics.
 
@@ -10,8 +10,10 @@ Paths the UI never calls: `GET /health`, `GET /health` on the classifier, `GET /
 
 | Method | Path | Caller | Notes |
 | --- | --- | --- | --- |
-| `POST` | `/auth/register` | `AuthContext.register` | Body `{ name, email, password }`, then logs in |
-| `POST` | `/auth/login` | `AuthContext.login` | Body `{ email, password }`, stores `access_token` |
+| `POST` | `/auth/register` | `AuthContext.register` | Body `{ name, email, password }`. 201 `{ id, name, email, status, email_sent }`. Logs in only when `status` is missing or `ACTIVE`; a `PENDING` user sees the check-inbox view |
+| `POST` | `/auth/login` | `AuthContext.login` | Body `{ email, password }`, stores `access_token`. 403 `EMAIL_NOT_CONFIRMED` for a `PENDING` user with the right password |
+| `POST` | `/auth/resend-confirmation` | `LoginPage` via `AuthContext.resendConfirmation` | Body `{ email, password }`. 200 `sent` or `already_confirmed`; 429 `RESEND_COOLDOWN` / `RESEND_DAILY_LIMIT`; 503 `EMAIL_SEND_FAILED` |
+| `POST` | `/auth/confirm-email` | `ConfirmEmailPage` via `AuthContext.confirmEmail` | Body `{ token }` from the link's `#token=`. 200 `confirmed` or `already_confirmed`; 400 `TOKEN_INVALID` |
 | `GET` | `/profile` | `AuthContext` on load and after login | Current user. No profile update route |
 
 ## Accounts — `AccountsPage`, also read by Transactions and Classifier

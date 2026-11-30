@@ -37,7 +37,7 @@ src/
 │   └── ui/       generated shadcn components (do not edit by hand)
 ├── contexts/     AuthContext
 ├── hooks/        use-mobile (generated), use-debounced-value
-├── lib/          money, dates helpers, auth-errors, nav, currencies
+├── lib/          money, dates helpers, local-time, auth-errors, nav, currencies
 ├── pages/        one file per route, sub-folders for page parts
 └── types/        API types
 tests/            Vitest tests, render helper, axios stub adapter
@@ -65,17 +65,22 @@ tests/            Vitest tests, render helper, axios stub adapter
 - The API sends amounts as decimal strings. Before adding anything, convert with `toCents` from `src/lib/money.ts` and add integer cents. Send amounts back as strings with `centsToDecimal`.
 - Format with `formatMoney` or `formatCents` using the row's own currency. Never add totals across currencies. Balances, summary, analytics, and tag trend come back grouped by currency; with more than one, the page shows currency tabs (Dashboard and Transactions).
 - Dates are `YYYY-MM-DD` strings in local time (`src/pages/transactions/dates.ts`). Do not use `toISOString()` for "today", because it is UTC.
+- Times from the API (ISO UTC with `Z`) are shown with `formatLocalTime` (`src/lib/local-time.ts`): `14:05`, or `Dec 1, 14:05` on another day, in the browser's zone. Tests pass `timeZone` explicitly.
 
 ## Auth
 
 - `AuthContext` keeps the user. `logout()` removes the token and calls `queryClient.clear()`.
 - Both axios clients log out on 401 or 403, except for `/auth/*` requests. The backend's `HTTPBearer` answers 403 when no token is sent. The handler is registered through `src/api/session.ts`.
 - Login error messages come from `getAuthErrorMessage`. Other requests use `getApiErrorMessage`, which shows the backend's `detail`.
+- Email confirmation: `register` logs in only when the response has no `status` or `status: "ACTIVE"`; a `PENDING` user sees a check-inbox view. A 403 `EMAIL_NOT_CONFIRMED` on login shows a not-confirmed view with a resend button. `/confirm-email` is a second public route, outside `ProtectedRoute`: it reads `#token=`, posts it once, and goes to `/login` with a notice.
+- The confirmation endpoints answer with `{"detail": {"code": ...}}`. `getAuthError` reads the code and times; every message lives in `AUTH_MESSAGES` (`src/lib/auth-errors.ts`), and tests assert against it.
+- Auth endpoints stay under `/auth/`, so the logout interceptor ignores their 401 and 403.
 
 ## Tests
 
 - Pages that render money or take user input need a test. Every page has one.
-- Use `renderWithProviders` from `tests/render.tsx` (theme, query client, tooltip provider, memory router).
+- Use `renderWithProviders` from `tests/render.tsx` (theme, query client, tooltip provider, memory router). Pass `{ route, state }` to start with location state.
+- Build axios errors with `httpError` and `networkError` from `tests/httpError.ts`.
 - Mock `@/api/client` and `@/api/classifierClient` with `vi.hoisted` objects. To test interceptors, set `defaults.adapter` to `stubAdapter` from `tests/stubAdapter.ts`.
 - Find fields by label. Base UI selects are opened by clicking the labelled trigger, then the `option` role.
 - Charts are mocked in page tests. happy-dom cannot measure Recharts layout.

@@ -31,7 +31,13 @@ Migrations run on backend startup. Load demo data with:
 kiri exec -it balance-api python -m app.scripts.seed
 ```
 
-Demo login: `demo@example.com` / `demo1234`
+Demo login: `demo@example.com` / `demo1234` (already confirmed).
+
+New accounts must confirm their email before logging in. Locally, `EMAIL_BACKEND=console` is the default, so the confirmation link is printed to the backend log instead of sent:
+
+```bash
+kiri logs balance-api | grep email.console
+```
 
 ## Layout
 
