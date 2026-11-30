@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 24
     database_url: str = "postgresql+psycopg://balance:balance@localhost:5432/balance"
     cors_origins: list[str] = ["http://localhost:5173"]
+    log_level: str = "INFO"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
