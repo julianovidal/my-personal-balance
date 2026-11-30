@@ -40,7 +40,7 @@ Both Python services run on Python 3.14 (`requires-python = ">=3.14"`, a `.pytho
 
 ## Frontend
 
-Routes in `frontend/src/App.tsx`: `/login`, `/` (dashboard), `/accounts`, `/transactions`, `/tags`, `/classifier`, `/profile`. Everything except login sits behind `ProtectedRoute`.
+Routes in `frontend/src/App.tsx`: `/login`, `/confirm-email`, `/` (dashboard), `/accounts`, `/transactions`, `/tags`, `/classifier`, `/profile`. Everything except login and confirm-email sits behind `ProtectedRoute`.
 
 - `src/api/client.ts` talks to `VITE_BALANCE_API_URL` (`http://localhost:8000/api`). The JWT is stored in `localStorage` under `token`.
 - `src/api/classifierClient.ts` talks to `VITE_BALANCE_CLASSIFIER_URL` (`http://localhost:8001`) and attaches the same token.
@@ -58,11 +58,12 @@ Tests: `pnpm test` (Vitest). Every page has a test file under `frontend/tests/`.
 
 Routers are mounted under `/api` in `backend/app/main.py`.
 
-Auth is JWT (`python-jose`). Passwords are hashed with `bcrypt` directly (no passlib) in `app/core/security.py`; new passwords over 72 bytes are rejected with a 422. `get_current_user` scopes every query to the caller. Allowed currencies are `USD`, `EUR`, and `BRL` (`app/core/currency.py`).
+Auth is JWT (`python-jose`). Passwords are hashed with `bcrypt` directly (no passlib) in `app/core/security.py`; new passwords over 72 bytes are rejected with a 422. `get_current_user` scopes every query to the caller. New users register as `PENDING` and can log in only after opening the link in a confirmation email sent through Resend (`specs/email-confirmation-on-registration.md`); `EMAIL_CONFIRMATION_REQUIRED=false` turns this off. Allowed currencies are `USD`, `EUR`, and `BRL` (`app/core/currency.py`).
 
 Domain tables:
 
-- `users` — name, email, password hash
+- `users` — name, email, password hash, status (`PENDING`/`ACTIVE`)
+- `user_tokens` — one row per user and purpose (`email_confirmation`): token hash, expiry, send counters
 - `accounts` — name, currency, user
 - `tags` — label, user
 - `account_import_mappings` — per-account CSV/XLSX column names
@@ -138,7 +139,7 @@ Rules:
 
 Copy examples before a local run:
 
-- `backend/.env.example` — `SECRET_KEY`, token lifetime, `DATABASE_URL`, `CORS_ORIGINS`
+- `backend/.env.example` — `SECRET_KEY`, token lifetime, `DATABASE_URL`, `CORS_ORIGINS`, `LOG_LEVEL`, and the email settings (`EMAIL_BACKEND`, `RESEND_API_KEY`, `EMAIL_FROM`, `FRONTEND_BASE_URL`, `EMAIL_DAILY_SEND_LIMIT`, `EMAIL_CONFIRMATION_REQUIRED`). Compose and local runs default to `EMAIL_BACKEND=console`, which logs the confirmation link instead of sending it.
 - `frontend/.env.example` — `VITE_BALANCE_API_URL`, `VITE_BALANCE_CLASSIFIER_URL`
 
 Compose injects database URLs and the classifier CORS origin. The classifier reuses `backend/.env` for `SECRET_KEY`.
