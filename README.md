@@ -10,14 +10,17 @@ Self-hosted personal finance app. Track accounts, transactions, transfers, and t
 | Backend | Python 3.14, FastAPI, SQLAlchemy, Alembic, JWT |
 | Classifier | Python 3.14, FastAPI, scikit-learn |
 | Database | PostgreSQL 16 |
-| Runtime | Kiri (`kiri compose`) (any Docker-compatible engine works) |
+| Runtime | Kiri (`kiri compose`), images built with Kiri Forge (`kfg`) |
 | Packages | pnpm (frontend), uv (Python) |
 
 ## Run
 
 ```bash
-kiri compose -f compose.yml up --build
+scripts/build-images.sh
+kiri compose -f compose.yml up
 ```
+
+`scripts/build-images.sh` builds `balance-backend:local`, `balance-classifier:local`, and `balance-frontend:local` with `kfg build`; compose runs those images and never builds or pulls them. Rebuild a service after changing its dependencies or `Dockerfile` (`scripts/build-images.sh backend`), then `kiri compose -f compose.yml up -d backend`.
 
 | Service | URL |
 | --- | --- |

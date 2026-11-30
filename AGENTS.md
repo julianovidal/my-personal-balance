@@ -20,9 +20,12 @@ The classifier reads the same Postgres database and the same JWT secret as the b
 ## Run
 
 ```bash
-kiri compose -f compose.yml up --build
+scripts/build-images.sh
+kiri compose -f compose.yml up
 kiri exec -it balance-api python -m app.scripts.seed
 ```
+
+Images are built with Kiri Forge, not by compose: `scripts/build-images.sh [backend|classifier|frontend ...]` runs `kfg build` and tags `balance-<service>:local`. `compose.yml` uses those tags with `pull_policy: never`, so a missing image is an error; do not add `build:` back or use `up --build` (`specs/build-images-with-kiri-forge.md`). Rebuild a service's image after changing its dependencies or `Dockerfile`, then `kiri compose -f compose.yml up -d <service>`.
 
 All three app services bind-mount their source. Backend startup runs `alembic upgrade head`, then uvicorn with `--reload`; the frontend hot-reloads through Vite. The classifier runs uvicorn without `--reload`, so run `kiri restart balance-classifier` after changing classifier code. Matching files on disk do not mean the server runs them.
 
