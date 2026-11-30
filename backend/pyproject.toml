@@ -16,10 +16,10 @@ dependencies = [
     "openpyxl==3.1.5",
     "email-validator==2.4.0",
     "psycopg[binary]==3.3.9",
+    "httpx2==2.16.2",
 ]
 
 [dependency-groups]
 dev = [
-    "httpx2==2.16.2",
     "pytest==9.2.0",
 ]

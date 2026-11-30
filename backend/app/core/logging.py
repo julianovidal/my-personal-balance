@@ -29,7 +29,8 @@ def configure_logging(level: str) -> None:
 
 def _format_value(value: Any) -> str:
     text = str(value)
-    if text == "" or any(ch in text for ch in (" ", '"', "'", "\n", "\r", "\t", "=")):
+    # Only whitespace and quotes need quoting: a reader splits each field on its first "=".
+    if text == "" or any(ch in text for ch in (" ", '"', "'", "\n", "\r", "\t")):
         return repr(text)
     return text
 
