@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { useEffect } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
@@ -10,8 +11,15 @@ import { stubAdapter } from "./stubAdapter"
 
 const USER = { id: 1, name: "Ana Souza", email: "ana@example.com" }
 
+const captured: { auth: ReturnType<typeof useAuth> | null } = { auth: null }
+
 function Probe() {
-  const { loading, user, logout } = useAuth()
+  const value = useAuth()
+  // Captured in an effect so tests can call register, resendConfirmation and confirmEmail directly.
+  useEffect(() => {
+    captured.auth = value
+  })
+  const { loading, user, logout } = value
   return (
     <>
       <p>{loading ? "loading" : (user?.name ?? "no user")}</p>
@@ -82,5 +90,50 @@ describe("AuthProvider", () => {
   it("with no stored token it is not loading and has no user", () => {
     renderAuth()
     expect(screen.getByText("no user")).toBeInTheDocument()
+  })
+
+  it("register does not log in for a PENDING response", async () => {
+    const pending = { ...USER, status: "PENDING", email_sent: true }
+    const calls: string[] = []
+    const routes = stubAdapter({ "/auth/register": { status: 201, data: pending } })
+    api.defaults.adapter = (config) => {
+      calls.push(config.url ?? "")
+      return routes(config)
+    }
+    renderAuth()
+
+    const result = await act(() => captured.auth!.register("Ana Souza", "ana@example.com", "secret"))
+
+    expect(result).toEqual(pending)
+    expect(calls).toEqual(["/auth/register"])
+    expect(screen.getByText("no user")).toBeInTheDocument()
+  })
+
+  it("register logs in for a response with no status", async () => {
+    api.defaults.adapter = stubAdapter({
+      "/auth/register": { status: 200, data: USER },
+      "/auth/login": { status: 200, data: { access_token: "t2" } },
+      "/profile": { status: 200, data: USER },
+    })
+    renderAuth()
+
+    await act(() => captured.auth!.register("Ana Souza", "ana@example.com", "secret"))
+
+    expect(await screen.findByText("Ana Souza")).toBeInTheDocument()
+    expect(localStorage.getItem("token")).toBe("t2")
+  })
+
+  it("resendConfirmation and confirmEmail return the response", async () => {
+    api.defaults.adapter = stubAdapter({
+      "/auth/resend-confirmation": { status: 200, data: { status: "sent", last_sent_at: "2026-11-30T17:05:00Z" } },
+      "/auth/confirm-email": { status: 200, data: { status: "confirmed" } },
+    })
+    renderAuth()
+
+    await expect(captured.auth!.resendConfirmation("ana@example.com", "secret")).resolves.toEqual({
+      status: "sent",
+      last_sent_at: "2026-11-30T17:05:00Z",
+    })
+    await expect(captured.auth!.confirmEmail("abc")).resolves.toBe("confirmed")
   })
 })

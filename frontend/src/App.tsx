@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 import { AccountsPage } from "@/pages/AccountsPage"
 import { ClassifierPage } from "@/pages/ClassifierPage"
+import { ConfirmEmailPage } from "@/pages/ConfirmEmailPage"
 import { DashboardPage } from "@/pages/DashboardPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { ProfilePage } from "@/pages/ProfilePage"
@@ -14,6 +15,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/confirm-email" element={<ConfirmEmailPage />} />
       <Route
         path="/"
         element={

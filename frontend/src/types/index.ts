@@ -4,6 +4,22 @@ export type User = {
   email: string;
 };
 
+export type UserStatus = "PENDING" | "ACTIVE";
+
+/** `status` and `email_sent` are optional so an older backend's response still type-checks. */
+export type RegisterResponse = {
+  id: number;
+  name: string;
+  email: string;
+  status?: UserStatus;
+  email_sent?: boolean;
+};
+
+export type ResendConfirmationResponse = {
+  status: "sent" | "already_confirmed";
+  last_sent_at?: string | null;
+};
+
 export type Account = {
   id: number;
   name: string;
